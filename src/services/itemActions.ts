@@ -9,6 +9,7 @@ import { TranslationManager } from './translationManager';
 import { InventoryResolver } from '../utils/inventoryResolver';
 import { itemOptions } from '../utils/itemOptions';
 import { itemImagePath } from '../utils/itemImage';
+import { sharedCategoryNames } from './sharedCategories';
 
 /** A `remove` the user declined at the confirmation. */
 export interface CancelledResult {
@@ -99,6 +100,7 @@ export class ItemActions {
       context.translations,
       locations,
       categories,
+      sharedCategoryNames(context, this.deps.services),
     );
   }
 

@@ -10,9 +10,13 @@ export const DOMAIN = 'simple_inventory';
 export const SERVICES = {
   ADD_ITEM: 'add_item',
   DECREMENT_ITEM: 'decrement_item',
+  DELETE_CATEGORY: 'delete_category',
+  DELETE_LOCATION: 'delete_location',
   INCREMENT_ITEM: 'increment_item',
   REMOVE_BATCH: 'remove_batch',
   REMOVE_ITEM: 'remove_item',
+  RENAME_CATEGORY: 'rename_category',
+  RENAME_LOCATION: 'rename_location',
   SET_ITEM_IMAGE_FROM_BARCODE: 'set_item_image_from_barcode',
   SET_ITEM_IMAGE_FROM_MEDIA: 'set_item_image_from_media',
   TRANSFER_ITEM: 'transfer_item',
@@ -40,8 +44,10 @@ export const WS_COMMANDS = {
   GET_ITEM_CONSUMPTION_RATES: `${DOMAIN}/get_item_consumption_rates`,
   GET_ITEM: `${DOMAIN}/get_item`,
   IMPORT: `${DOMAIN}/import`,
+  LIST_CATEGORIES: `${DOMAIN}/list_categories`,
   LIST_INVENTORIES: `${DOMAIN}/list_inventories`,
   LIST_ITEMS: `${DOMAIN}/list_items`,
+  LIST_LOCATIONS: `${DOMAIN}/list_locations`,
   LOOKUP_BARCODE_PRODUCT: `${DOMAIN}/lookup_barcode_product`,
   LOOKUP_BY_BARCODE: `${DOMAIN}/lookup_by_barcode`,
   OVERVIEW: `${DOMAIN}/overview`,
@@ -127,6 +133,13 @@ export const ELEMENTS = {
   HISTORY_CLOSE: 'close-history-modal',
   IMPORT_RESULT_MODAL: 'import-result-modal',
   IMPORT_RESULT_CLOSE: 'import-result-close',
+  /** The header ⋮ entry and the locations & categories sheet with its rename row. */
+  MANAGE_NAMES_BTN: 'manage-names-btn',
+  MANAGE_NAMES_MODAL: 'manage-names-modal',
+  MANAGE_NAMES_INPUT: 'manage-names-input',
+  MANAGE_NAMES_NOTE: 'manage-names-note',
+  MANAGE_NAMES_SAVE: 'manage-names-save',
+  MANAGE_NAMES_PANEL: 'manage-names-panel',
 
   PRODUCT_PICKER: 'product-picker',
   PRODUCT_PICKER_LIST: 'product-picker-list',
@@ -249,6 +262,15 @@ export const ACTIONS = {
   DISCARD_BATCH_ROW: 'discard_batch_row',
   /** data-batch-remove: the saved batch's id. */
   TOGGLE_BATCH_REMOVED: 'toggle_batch_removed',
+
+  // Header ⋮ entry and the locations & categories sheet (data-name: the location/category).
+  OPEN_MANAGE_NAMES: 'open_manage_names',
+  /** data-tab: `locations` or `categories`. */
+  MANAGE_NAMES_TAB: 'manage_names_tab',
+  MANAGE_NAMES_RENAME: 'manage_names_rename',
+  MANAGE_NAMES_CANCEL: 'manage_names_cancel',
+  MANAGE_NAMES_SAVE: 'manage_names_save',
+  MANAGE_NAMES_DELETE: 'manage_names_delete',
 } as const;
 
 /** A `data-action` value. */
@@ -312,6 +334,8 @@ export const BACKEND_FEATURES = {
   BATCHES: 'batches',
   ITEM_ICONS: 'item_icons',
   ITEM_IMAGES: 'item_images',
+  MANAGE_CATEGORIES: 'manage_categories',
+  MANAGE_LOCATIONS: 'manage_locations',
   OVERVIEW: 'overview',
   SEARCH: 'search',
   TILE_IMAGES: 'tile_images',

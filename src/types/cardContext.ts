@@ -15,6 +15,10 @@ export interface Capabilities {
   readonly itemImages: boolean;
   /** The integration stores a 384px tile size (`?tile=1`); without it tiles use the full image. */
   readonly tileImages: boolean;
+  /** The ⋮ menu offers the locations & categories sheet (rename, merge, delete locations). */
+  readonly manageLocations: boolean;
+  /** That sheet has a Categories tab, and the item sheets offer every category there is. */
+  readonly manageCategories: boolean;
 }
 
 /** Before (or without a successful) get_info handshake: no optional feature. */
@@ -24,6 +28,8 @@ export const NO_CAPABILITIES: Capabilities = {
   itemIcons: false,
   itemImages: false,
   tileImages: false,
+  manageLocations: false,
+  manageCategories: false,
 };
 
 export function capabilitiesFrom(features: readonly string[]): Capabilities {
@@ -33,6 +39,8 @@ export function capabilitiesFrom(features: readonly string[]): Capabilities {
     itemIcons: features.includes(BACKEND_FEATURES.ITEM_ICONS),
     itemImages: features.includes(BACKEND_FEATURES.ITEM_IMAGES),
     tileImages: features.includes(BACKEND_FEATURES.TILE_IMAGES),
+    manageLocations: features.includes(BACKEND_FEATURES.MANAGE_LOCATIONS),
+    manageCategories: features.includes(BACKEND_FEATURES.MANAGE_CATEGORIES),
   };
 }
 

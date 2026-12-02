@@ -23,7 +23,8 @@
     "toggle_details": "Details for {name}",
     "image_alt": "Photo of {name}",
     "no_results": "No items match your filters",
-    "low_stock": "Low stock"
+    "low_stock": "Low stock",
+    "also_stored": "also stored: {locations}"
   },
   "header": {
     "items_expired": "{count} item{count, plural, one {} other {s}} expired",
@@ -31,7 +32,8 @@
     "scan_barcode": "Scan Barcode",
     "more_options": "More options",
     "export": "Export",
-    "import": "Import"
+    "import": "Import",
+    "manage_names": "Locations & categories"
   },
   "scanner": {
     "increment": "Increment",
@@ -192,6 +194,29 @@
     "show_tiles": "Show as tiles",
     "show_list": "Show as list",
     "tiles_label": "Tile layout"
+  },
+  "manage": {
+    "title": "Locations & categories",
+    "tab_locations": "Locations",
+    "tab_categories": "Categories",
+    "categories_shared": "Categories are shared by all inventories: a change here applies to every one of them.",
+    "loading": "Loading…",
+    "load_failed": "Could not load the list: {error}",
+    "empty_locations": "No locations yet. One is created when an item names it.",
+    "empty_categories": "No categories yet. One is created when an item names it.",
+    "item_count": "{count} item{count, plural, one {} other {s}}",
+    "unused": "Unused",
+    "rename": "Rename",
+    "rename_label": "Rename {name}",
+    "delete_label": "Delete {name}",
+    "new_name": "New name for {name}",
+    "merge": "Merge",
+    "note_merge_location": "\"{target}\" already exists, so \"{name}\" will be merged into it: its items and stock move there, and stock with the same expiry date and price is combined.",
+    "note_merge_category": "\"{target}\" already exists, so \"{name}\" will be merged into it in every inventory.",
+    "note_blank": "Enter a name.",
+    "note_comma": "A name cannot contain a comma.",
+    "confirm_delete_location": "Delete \"{name}\"? It is used by {count} item{count, plural, one {} other {s}}. Stock stored there is kept, without a location.",
+    "confirm_delete_category": "Delete \"{name}\" from {count} item{count, plural, one {} other {s}} in every inventory?"
   },
   "actions": {
     "confirm_remove": "Remove {name} from inventory?",

@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { initializeModalMultiSelect } from '../../src/services/modalMultiSelect';
+import {
+  addModalMultiSelectOptions,
+  initializeModalMultiSelect,
+} from '../../src/services/modalMultiSelect';
 
 type OmittableElement = 'chips' | 'label' | 'newInput' | 'addBtn';
 
@@ -584,5 +587,57 @@ describe('modalMultiSelect', () => {
       const hiddenInput = container.querySelector('#ms') as HTMLInputElement;
       expect(hiddenInput.hasAttribute('data-listeners-bound')).toBe(true);
     });
+  });
+});
+
+describe('picker options across opens', () => {
+  const optionValues = (container: HTMLElement): string[] =>
+    Array.from(container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).map(
+      (cb) => cb.value,
+    );
+
+  it('lists the latest open’s options after adding a new value', () => {
+    const { root, container } = createShadowRoot('add-category');
+    initializeModalMultiSelect({ id: 'add-category', options: ['Old'], shadowRoot: root });
+    initializeModalMultiSelect({ id: 'add-category', options: ['Dairy'], shadowRoot: root });
+
+    const newInput = container.querySelector<HTMLInputElement>('#add-category-new-input');
+    const addBtn = container.querySelector<HTMLElement>('#add-category-add-btn');
+    if (!newInput || !addBtn) {
+      throw new Error('picker markup missing');
+    }
+    newInput.value = 'Bakery';
+    addBtn.click();
+
+    expect(optionValues(container)).toEqual(['Bakery', 'Dairy']);
+  });
+
+  it('adds late options to an open picker, keeping what is checked', () => {
+    const { root, container } = createShadowRoot('add-category', { initialValue: 'Dairy' });
+    initializeModalMultiSelect({ id: 'add-category', options: ['Dairy'], shadowRoot: root });
+
+    addModalMultiSelectOptions(root, 'add-category', ['Bakery', 'Dairy']);
+
+    expect(optionValues(container)).toEqual(['Bakery', 'Dairy']);
+    expect(checkboxFor(container, 'Dairy').checked).toBe(true);
+    expect(checkboxFor(container, 'Bakery').checked).toBe(false);
+  });
+
+  it('leaves the open list untouched when no late option is new', () => {
+    const { root, container } = createShadowRoot('add-category');
+    initializeModalMultiSelect({ id: 'add-category', options: ['Dairy'], shadowRoot: root });
+    const before = checkboxFor(container, 'Dairy');
+
+    addModalMultiSelectOptions(root, 'add-category', ['Dairy']);
+
+    expect(checkboxFor(container, 'Dairy')).toBe(before);
+  });
+
+  it('ignores late options for a picker that was never initialized', () => {
+    const { root, container } = createShadowRoot('edit-category');
+
+    addModalMultiSelectOptions(root, 'edit-category', ['Bakery']);
+
+    expect(optionValues(container)).toEqual([]);
   });
 });

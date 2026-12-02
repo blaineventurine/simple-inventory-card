@@ -11,6 +11,7 @@ export function createInventoryHeader(
   allItems: InventoryItem[],
   translations: TranslationData,
   description?: string,
+  manageNames = false,
 ): string {
   const expiringCount = getExpiringItemsCount(allItems);
   const expiredCount = getExpiredItemsCount(allItems);
@@ -26,6 +27,15 @@ export function createInventoryHeader(
     undefined,
     'Import',
   );
+  const manageLabel = TranslationManager.localize(
+    translations,
+    'header.manage_names',
+    undefined,
+    'Locations & categories',
+  );
+  const manageItem = manageNames
+    ? `<button type="button" id="${ELEMENTS.MANAGE_NAMES_BTN}" class="overflow-menu-item" role="menuitem" data-action="${ACTIONS.OPEN_MANAGE_NAMES}"><ha-icon icon="mdi:tag-edit-outline" aria-hidden="true"></ha-icon><span>${Utilities.sanitizeHtml(manageLabel)}</span></button>`
+    : '';
 
   return `
       <div class="card-header">
@@ -68,6 +78,7 @@ export function createInventoryHeader(
               },
             })}
             <div class="overflow-menu" id="${ELEMENTS.OVERFLOW_MENU}" role="menu" hidden>
+              ${manageItem}
               <button type="button" id="${ELEMENTS.EXPORT_INVENTORY}" class="overflow-menu-item" role="menuitem" data-action="${ACTIONS.EXPORT_INVENTORY}"><ha-icon icon="mdi:export" aria-hidden="true"></ha-icon><span>${exportLabel}</span></button>
               <button type="button" id="${ELEMENTS.IMPORT_INVENTORY}" class="overflow-menu-item" role="menuitem" data-action="${ACTIONS.IMPORT_INVENTORY}"><ha-icon icon="mdi:import" aria-hidden="true"></ha-icon><span>${importLabel}</span></button>
             </div>

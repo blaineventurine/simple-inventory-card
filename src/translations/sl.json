@@ -23,7 +23,8 @@
     "toggle_details": "Podrobnosti za {name}",
     "image_alt": "Fotografija: {name}",
     "no_results": "Noben predmet se ne ujema z vašimi filtri",
-    "low_stock": "Nizka zaloga"
+    "low_stock": "Nizka zaloga",
+    "also_stored": "shranjeno tudi: {locations}"
   },
   "header": {
     "items_expired": "Poteklih izdelkov: {count}",
@@ -31,7 +32,8 @@
     "scan_barcode": "Skeniraj črtno kodo",
     "more_options": "Več možnosti",
     "export": "Izvozi",
-    "import": "Uvozi"
+    "import": "Uvozi",
+    "manage_names": "Lokacije in kategorije"
   },
   "scanner": {
     "increment": "Povečaj",
@@ -192,6 +194,29 @@
     "show_tiles": "Prikaži kot ploščice",
     "show_list": "Prikaži kot seznam",
     "tiles_label": "Prikaz s ploščicami"
+  },
+  "manage": {
+    "title": "Lokacije in kategorije",
+    "tab_locations": "Lokacije",
+    "tab_categories": "Kategorije",
+    "categories_shared": "Kategorije so skupne vsem zalogam: sprememba tukaj velja za vse.",
+    "loading": "Nalaganje …",
+    "load_failed": "Seznama ni bilo mogoče naložiti: {error}",
+    "empty_locations": "Lokacij še ni. Lokacija nastane, ko jo izdelek navede.",
+    "empty_categories": "Kategorij še ni. Kategorija nastane, ko jo izdelek navede.",
+    "item_count": "Izdelkov: {count}",
+    "unused": "Neuporabljena",
+    "rename": "Preimenuj",
+    "rename_label": "Preimenuj {name}",
+    "delete_label": "Izbriši {name}",
+    "new_name": "Novo ime za {name}",
+    "merge": "Združi",
+    "note_merge_location": "\"{target}\" že obstaja, zato bo \"{name}\" združena vanjo: njeni izdelki in zaloga se premaknejo tja, zaloga z enakim datumom poteka in ceno pa se združi.",
+    "note_merge_category": "\"{target}\" že obstaja, zato bo \"{name}\" združena vanjo v vseh zalogah.",
+    "note_blank": "Vnesite ime.",
+    "note_comma": "Ime ne sme vsebovati vejice.",
+    "confirm_delete_location": "Izbrišem \"{name}\"? Izdelkov, ki jo uporabljajo: {count}. Zaloga, shranjena tam, ostane, vendar brez lokacije.",
+    "confirm_delete_category": "Odstranim \"{name}\" z izdelkov ({count}) v vseh zalogah?"
   },
   "actions": {
     "confirm_remove": "Odstranim {name} iz zaloge?",

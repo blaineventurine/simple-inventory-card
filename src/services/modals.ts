@@ -10,7 +10,7 @@ import { TranslationManager } from './translationManager';
 import { FormUtils } from '../utils/formUtils';
 import { foldCase } from '../utils/foldCase';
 import { TranslationData } from '@/types/translatableComponent';
-import { initializeModalMultiSelect } from './modalMultiSelect';
+import { addModalMultiSelectOptions, initializeModalMultiSelect } from './modalMultiSelect';
 import { resumeBarcodeScanner } from './barcodeTagInput';
 import { CSS_CLASSES, ELEMENTS } from '@/utils/constants';
 import { ServiceResult } from '@/types/serviceResult';
@@ -58,12 +58,13 @@ export class Modals {
     locations: string[] = [],
     categories: string[] = [],
     onBarcodeAdded?: (barcode: string) => void,
+    moreCategories?: Promise<readonly string[]>,
   ): void {
     this.translations = translations;
     this.duplicateOffer.hide();
     this.uiManager.openAddModal(translations, onBarcodeAdded);
     this.imageField?.open('add', translations);
-    this.initializeAutoCompleteInputs('add', locations, categories);
+    this.initializeAutoCompleteInputs('add', locations, categories, moreCategories);
   }
 
   public closeAddModal(): void {
@@ -76,6 +77,7 @@ export class Modals {
     translations: TranslationData,
     locations: string[] = [],
     categories: string[] = [],
+    moreCategories?: Promise<readonly string[]>,
   ): void {
     this.translations = translations;
     const result = this.uiManager.openEditModal(itemName, getContext, translations);
@@ -85,7 +87,7 @@ export class Modals {
         this.batchEditor.open(result.item, translations);
         this.imageField?.open('edit', translations, result.item);
       }
-      this.initializeAutoCompleteInputs('edit', locations, categories);
+      this.initializeAutoCompleteInputs('edit', locations, categories, moreCategories);
     }
   }
 
@@ -457,10 +459,15 @@ export class Modals {
     return TranslationManager.localize(this.translations, key, params, fallback);
   }
 
+  /**
+   * Initializes the sheet's location and category pickers. `moreCategories` (every category the
+   * integration has) joins the category picker when it arrives, so opening never waits for it.
+   */
   private initializeAutoCompleteInputs(
     prefix: string,
     locations: string[],
     categories: string[],
+    moreCategories?: Promise<readonly string[]>,
   ): void {
     setTimeout(() => {
       initializeModalMultiSelect({
@@ -469,10 +476,14 @@ export class Modals {
         shadowRoot: this.shadowRoot,
       });
 
+      const categoryId = `${prefix}-${ELEMENTS.CATEGORY}`;
       initializeModalMultiSelect({
-        id: `${prefix}-${ELEMENTS.CATEGORY}`,
+        id: categoryId,
         options: categories,
         shadowRoot: this.shadowRoot,
+      });
+      void moreCategories?.then((names) => {
+        addModalMultiSelectOptions(this.shadowRoot, categoryId, names);
       });
     }, 0);
   }

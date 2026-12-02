@@ -166,6 +166,7 @@ class SimpleInventoryCard extends LitElement {
       this._getContext(),
       this._todoLists,
       (items: InventoryItem[]) => Utilities.validateInventoryItems(items),
+      this._store.loaded,
     );
     // The render replaced every sheet, form and panel that could hold; a hold left now is a
     // holder that missed its release, and would silently keep background refreshes back.

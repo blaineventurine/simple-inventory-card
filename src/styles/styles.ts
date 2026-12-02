@@ -11,6 +11,7 @@ import { formChipStyles } from './formChips';
 import { formTagInputStyles } from './formTagInputs';
 import { modalStyles } from './modals';
 import { dataSheetStyles } from './dataSheets';
+import { manageNamesStyles } from './manageNames';
 import { controlStyles } from './controls';
 import { tokenStyles } from './tokens';
 import { CSSResult, css } from 'lit-element';
@@ -28,6 +29,7 @@ export const styles: CSSResult = css`
   ${formTagInputStyles}
   ${modalStyles}
   ${dataSheetStyles}
+  ${manageNamesStyles}
   ${controlStyles}
   ${cardHeaderStyles}
   ${scanPanelStyles}

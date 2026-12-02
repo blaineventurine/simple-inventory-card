@@ -133,7 +133,14 @@ describe('ItemActions', () => {
     actions.openEdit('Milk');
     await actions.showHistory('Milk');
 
-    expect(openEditModal).toHaveBeenCalledWith('Milk', expect.any(Function), {}, [], []);
+    expect(openEditModal).toHaveBeenCalledWith(
+      'Milk',
+      expect.any(Function),
+      {},
+      [],
+      [],
+      expect.any(Promise),
+    );
     expect(showItemHistory).toHaveBeenCalledWith('Milk');
   });
 

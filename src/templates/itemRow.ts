@@ -42,9 +42,43 @@ export type SecondaryLineOptions = Pick<
 >;
 
 /**
+ * An item's location parts: its usual locations, then where else it has stock. The location
+ * filter matches both, so a row listed for a location always names it. Without usual locations
+ * the stock's locations stand in for them.
+ */
+function locationParts(item: InventoryItem, translations: TranslationData): SecondaryPart[] {
+  const usual =
+    item.locations && item.locations.length > 0
+      ? item.locations.filter((value) => value.trim() !== '')
+      : // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- partial items (search results, older integrations) may lack the scalar
+        [item.location ?? ''].filter((value) => value.trim() !== '');
+  const elsewhere = (item.stocked_locations ?? []).filter(
+    (value) => value.trim() !== '' && !usual.includes(value),
+  );
+  if (usual.length === 0) {
+    return [{ text: elsewhere.join(', '), className: 'location' }];
+  }
+  const extra = elsewhere.join(', ');
+  return [
+    { text: usual.join(', '), className: 'location' },
+    {
+      text: extra
+        ? TranslationManager.localize(
+            translations,
+            'items.also_stored',
+            { locations: extra },
+            `also stored: ${extra}`,
+          )
+        : '',
+      className: 'location-extra',
+    },
+  ];
+}
+
+/**
  * An item's dot-separated secondary line, shared by rows, tiles and search results: the
- * optional `leading` parts, then locations, categories, expiry and total value, each honouring
- * its `show_*` option.
+ * optional `leading` parts, then locations (usual ones, then other places holding stock),
+ * categories, expiry and total value, each honouring its `show_*` option.
  */
 export function itemSecondaryLine(
   item: InventoryItem,
@@ -53,10 +87,6 @@ export function itemSecondaryLine(
   leading: SecondaryPart[] = [],
   formatValue: (value: number) => string = PLAIN_VALUE,
 ): string {
-  const locations =
-    item.locations && item.locations.length > 0
-      ? item.locations.filter((value) => value.trim() !== '').join(', ')
-      : item.location;
   const categories =
     item.categories && item.categories.length > 0
       ? item.categories.filter((value) => value.trim() !== '').join(', ')
@@ -67,7 +97,7 @@ export function itemSecondaryLine(
       : null;
   return secondaryLine([
     ...leading,
-    { text: config?.show_location !== false ? locations || '' : '', className: 'location' },
+    ...(config?.show_location !== false ? locationParts(item, translations) : []),
     { text: config?.show_category !== false ? categories || '' : '', className: 'category' },
     ...(expiry
       ? [{ text: expiry.label, className: `expiry ${expiry.class}`, tone: expiryTone(expiry) }]

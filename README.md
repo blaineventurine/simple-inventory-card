@@ -147,7 +147,7 @@ An item's stock is kept in batches: lots with their own quantity, expiry date, l
 
 ### Real-Time Updates
 
-The card subscribes to its inventory over Home Assistant's WebSocket (`simple_inventory/subscribe`). When any item changes — whether from the card, another device, a service call, or an automation — the backend sends the new item list and the card updates within a moment, without polling or reloading. Updates wait while a Restock/Move form, the add, edit or history sheet, the barcode scanner, or the import result is open and apply when it closes; a burst of changes renders once. After the connection drops and comes back, or the card is shown again, it subscribes again and fetches the list once. With an integration that has no subscription (or while Home Assistant is still starting and refuses it), the card refreshes when the inventory sensor changes and tries to subscribe again.
+The card subscribes to its inventory over Home Assistant's WebSocket (`simple_inventory/subscribe`). When any item changes — whether from the card, another device, a service call, or an automation — the backend sends the new item list and the card updates within a moment, without polling or reloading. Updates wait while a Restock/Move form, the add, edit or history sheet, the barcode scanner, the import result, or the locations & categories sheet is open and apply when it closes; a burst of changes renders once. After the connection drops and comes back, or the card is shown again, it subscribes again and fetches the list once. With an integration that has no subscription (or while Home Assistant is still starting and refuses it), the card refreshes when the inventory sensor changes and tries to subscribe again.
 
 ### Search and Filtering
 
@@ -158,7 +158,7 @@ The card subscribes to its inventory over Home Assistant's WebSocket (`simple_in
 | Filter   | Options                                        |
 | -------- | ---------------------------------------------- |
 | Category | Multi-select from categories in your inventory |
-| Location | Multi-select from locations in your inventory; matches an item's usual locations and the locations that currently hold its stock |
+| Location | Multi-select from locations in your inventory; matches an item's usual locations and the locations that currently hold its stock (a row lists stock kept outside its usual locations as "also stored: …") |
 | Quantity | Zero, Non-zero                                 |
 | Expiry   | No Expiry, Expired, Expiring Soon, Future      |
 
@@ -254,6 +254,17 @@ Access import/export from the overflow menu (three-dot button) in the card heade
 
 - **Export** — Download your inventory as JSON
 - **Import** — Upload JSON or CSV data. A sheet then shows how many items were added, updated and skipped, plus the first errors; the list refreshes when you close it.
+
+### Locations and Categories
+
+Open **Locations & categories** from the card header's overflow menu (three-dot button) to clean up the names items use. It needs an integration that reports `manage_locations` (the Categories tab needs `manage_categories`).
+
+- **Locations** — this inventory's locations, each with how many items list it or have stock there ("Unused" when none).
+- **Categories** — every category. Categories are shared by all inventories, so a change applies to all of them.
+- **Rename** (pencil) — type the new name and save. If another entry already has that name, the button turns into **Merge**: items move to the existing name and, for locations, so does their stock (stock with the same expiry date and price is combined). A change of case only is a plain rename. Names can't contain commas.
+- **Delete** (bin) — asks first when items use it. Items stop listing it; stock stored at a deleted location stays, without a location. To keep the stock somewhere, merge the location into another instead.
+
+In the card the sheet was opened from, a filter on a renamed or merged name follows the change and a deleted name is removed from the filter; the filter's other selected values stay. Other cards (for example ones showing another inventory after a category change) drop a filter value that no item uses any more. With an integration that reports `manage_categories`, the add and edit sheets' category picker offers every category, including ones used only in other inventories.
 
 ### Translations
 

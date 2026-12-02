@@ -40,6 +40,7 @@ export function generateCardHTML(
   config?: InventoryConfig,
   rowOptions?: RowOptions,
   itemIconsEnabled = false,
+  manageNamesEnabled = false,
 ): string {
   const showHeader = config?.show_header !== false;
   const batchesEnabled = rowOptions?.batches === true;
@@ -58,7 +59,7 @@ export function generateCardHTML(
     <style>${styles.cssText}</style>
     <ha-card>
       <div class="si-list">
-        ${showHeader ? createInventoryHeader(inventoryName, allItems as InventoryItem[], translations, description) : ''}
+        ${showHeader ? createInventoryHeader(inventoryName, allItems as InventoryItem[], translations, description, manageNamesEnabled) : ''}
         ${createScanPanel(translations, batchesEnabled)}
         ${toolbar}
 

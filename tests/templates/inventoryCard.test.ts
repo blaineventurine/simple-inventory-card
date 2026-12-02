@@ -813,6 +813,7 @@ describe('generateCardHTML', () => {
         mockItems,
         mockTranslations,
         'Test description',
+        false,
       );
       expect(searchAndFiltersModule.createSearchRow).toHaveBeenCalledWith(
         mockFilters,

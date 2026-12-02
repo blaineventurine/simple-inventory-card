@@ -29,6 +29,7 @@ export class Renderer {
     config?: InventoryConfig,
     rowOptions?: RowOptions,
     itemIconsEnabled = false,
+    manageNamesEnabled = false,
   ): void {
     const inventoryName = InventoryResolver.getInventoryName(state, entityId);
     const description = InventoryResolver.getInventoryDescription(state);
@@ -48,6 +49,7 @@ export class Renderer {
       config,
       rowOptions,
       itemIconsEnabled,
+      manageNamesEnabled,
     );
   }
 

@@ -10,6 +10,9 @@ import { TranslationManager } from './translationManager';
 import { Renderer } from './renderer';
 import { hydrateImages } from './imageLoader';
 import { forgetDetachedSheets } from './modals/modalUIManager';
+import { itemOptions } from '../utils/itemOptions';
+import { FilterState } from '@/types/filterState';
+import { Filters } from './filters';
 
 export class RenderingCoordinator {
   private lifecycleManager: LifecycleManager;
@@ -20,11 +23,16 @@ export class RenderingCoordinator {
     this.renderRoot = renderRoot;
   }
 
-  /** Full render of the card from `context`. */
+  /**
+   * Full render of the card from `context`. Once the items have loaded (`itemsLoaded`), saved
+   * category/location filter values no item carries any more (renamed, merged or deleted, maybe
+   * from another card) are dropped, so the list does not filter on a name that is gone.
+   */
   render(
     context: CardContext,
     todoLists: { id: string; name: string }[],
     validateItemsCallback: (items: InventoryItem[]) => InventoryItem[],
+    itemsLoaded = false,
   ): void {
     const { config, hass, translations, items } = context;
     try {
@@ -59,9 +67,12 @@ export class RenderingCoordinator {
       const { filters, renderer, eventHandler, state: stateService, detailView } = services;
       const rowOptions = this.rowOptions(context);
 
-      const currentFilters = filters.getCurrentFilters(entityId);
-      const sortMethod = currentFilters.sortMethod || DEFAULTS.SORT_METHOD;
       const allItems = validateItemsCallback(items);
+      const currentFilters = filters.getCurrentFilters(entityId);
+      if (itemsLoaded) {
+        this.pruneNameFilters(entityId, currentFilters, allItems, filters);
+      }
+      const sortMethod = currentFilters.sortMethod || DEFAULTS.SORT_METHOD;
       const filteredItems = filters.filterItems(allItems, currentFilters);
       const sortedItems = filters.sortItems(filteredItems, sortMethod, translations);
 
@@ -77,6 +88,7 @@ export class RenderingCoordinator {
         config,
         rowOptions,
         context.capabilities.itemIcons,
+        context.capabilities.manageLocations,
       );
       // The card element carries its layout, so a host can size itself (the panel widens tiles).
       this.renderRoot.host.setAttribute('layout', rowOptions.layout ?? 'list');
@@ -100,6 +112,25 @@ export class RenderingCoordinator {
         'An error occurred while rendering the card',
       );
       this.renderError(errorMessage, config);
+    }
+  }
+
+  private pruneNameFilters(
+    entityId: string,
+    current: FilterState,
+    allItems: readonly InventoryItem[],
+    filters: Pick<Filters, 'saveFilters'>,
+  ): void {
+    const { categories, locations } = itemOptions(allItems);
+    const category = current.category.filter((name) => categories.includes(name));
+    const location = current.location.filter((name) => locations.includes(name));
+    if (
+      category.length !== current.category.length ||
+      location.length !== current.location.length
+    ) {
+      current.category = category;
+      current.location = location;
+      filters.saveFilters(entityId, current);
     }
   }
 

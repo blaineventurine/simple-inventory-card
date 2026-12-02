@@ -135,6 +135,37 @@ describe('createItemRowTemplate', () => {
       expect(secondaryText(row())).toBe('Pantry · Spreads');
     });
 
+    it('adds stock kept outside the usual locations as "also stored"', () => {
+      baseItem.expiry_date = '';
+      baseItem.locations = ['Counter', 'basement'];
+      baseItem.stocked_locations = ['Counter', 'Bottom shelf'];
+      baseItem.categories = ['Baking'];
+
+      expect(secondaryText(row())).toBe('Counter, basement · also stored: Bottom shelf · Baking');
+      expect(row().querySelector('.si-secondary .location-extra')?.textContent).toBe(
+        'also stored: Bottom shelf',
+      );
+    });
+
+    it('adds nothing when all stock is at usual locations', () => {
+      baseItem.expiry_date = '';
+      baseItem.locations = ['Pantry', 'Kitchen'];
+      baseItem.stocked_locations = ['Kitchen'];
+      baseItem.categories = ['Spreads'];
+
+      expect(secondaryText(row())).toBe('Pantry, Kitchen · Spreads');
+    });
+
+    it('shows where the stock is when the item has no usual location', () => {
+      baseItem.expiry_date = '';
+      baseItem.location = '';
+      baseItem.locations = [];
+      baseItem.stocked_locations = ['Bottom shelf', 'Garage'];
+      baseItem.categories = ['Baking'];
+
+      expect(secondaryText(row())).toBe('Bottom shelf, Garage · Baking');
+    });
+
     it('should include quantity and unit', () => {
       expect(row().querySelector('.si-stepper__value')?.textContent).toBe('5 pieces');
     });
@@ -674,6 +705,16 @@ describe('createItemRowTemplate', () => {
 
       expect(element.querySelector('.location')).toBeNull();
       expect(element.textContent).not.toContain('Fridge');
+    });
+
+    it('hides stock locations too when show_location is false', () => {
+      const element = row(
+        { ...baseItem, location: 'Fridge', stocked_locations: ['Garage'], category: '' },
+        { ...defaultConfig, show_location: false },
+      );
+
+      expect(element.querySelector('.location-extra')).toBeNull();
+      expect(element.textContent).not.toContain('Garage');
     });
 
     it('should hide category when show_category is false', () => {

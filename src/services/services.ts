@@ -11,6 +11,7 @@ import { BarcodeProductLookupResult, BarcodeItemLookupResult } from '@/types/bar
 import { HistoryQueryOptions } from '@/types/historyQuery';
 import { WSRequest } from '@/types/wsRequest';
 import { BackendInfo } from '@/types/backendInfo';
+import { NameUsage } from '@/types/nameUsage';
 import { BatchMove, BatchTarget, BatchUpdate, RestockOptions } from '@/types/batchOptions';
 
 export function extractErrorMessage(error: unknown): string {
@@ -299,6 +300,55 @@ export class Services {
       },
       'moving stock',
     );
+  }
+
+  /** Every location of the inventory with its item count (`manage_locations`). */
+  async listLocations(inventoryId: string): Promise<NameUsage[]> {
+    const result = await this.hass.callWS<{ locations: NameUsage[] }>({
+      type: WS_COMMANDS.LIST_LOCATIONS,
+      inventory_id: inventoryId,
+    });
+    return result.locations;
+  }
+
+  /** Every category (shared by all inventories) with its item count (`manage_categories`). */
+  async listCategories(): Promise<NameUsage[]> {
+    const result = await this.hass.callWS<{ categories: NameUsage[] }>({
+      type: WS_COMMANDS.LIST_CATEGORIES,
+    });
+    return result.categories;
+  }
+
+  /** Rename a location; onto an existing location's name, the integration merges the two. */
+  async renameLocation(inventoryId: string, oldName: string, name: string): Promise<ServiceResult> {
+    return this.call(
+      SERVICES.RENAME_LOCATION,
+      { [PARAMS.INVENTORY_ID]: inventoryId, [PARAMS.OLD_NAME]: oldName, [PARAMS.NAME]: name },
+      'renaming location',
+    );
+  }
+
+  /** Delete a location; its stock stays, without a location. */
+  async deleteLocation(inventoryId: string, name: string): Promise<ServiceResult> {
+    return this.call(
+      SERVICES.DELETE_LOCATION,
+      { [PARAMS.INVENTORY_ID]: inventoryId, [PARAMS.NAME]: name },
+      'deleting location',
+    );
+  }
+
+  /** Rename a category in every inventory; onto an existing name, the two are merged. */
+  async renameCategory(oldName: string, name: string): Promise<ServiceResult> {
+    return this.call(
+      SERVICES.RENAME_CATEGORY,
+      { [PARAMS.OLD_NAME]: oldName, [PARAMS.NAME]: name },
+      'renaming category',
+    );
+  }
+
+  /** Delete a category from every item of every inventory. */
+  async deleteCategory(name: string): Promise<ServiceResult> {
+    return this.call(SERVICES.DELETE_CATEGORY, { [PARAMS.NAME]: name }, 'deleting category');
   }
 
   /** An item image (`itemImagePath`) as a blob; rejects on a non-2xx answer. */
