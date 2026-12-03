@@ -1,5 +1,13 @@
 import { ModalMultiSelectInitConfig } from '@/types/modalMultiSelect';
 
+/** A picker's options and its re-list, kept per hidden input: the sheet DOM outlives one open. */
+interface PickerState {
+  options: Set<string>;
+  rebuild: () => void;
+}
+
+const pickers = new WeakMap<HTMLInputElement, PickerState>();
+
 export function initializeModalMultiSelect(config: ModalMultiSelectInitConfig): void {
   const root = config.shadowRoot ?? document;
   const hiddenInput = root.getElementById(config.id) as HTMLInputElement | null;
@@ -15,7 +23,16 @@ export function initializeModalMultiSelect(config: ModalMultiSelectInitConfig): 
   }
 
   let isOpen = false;
-  const allOptions = new Set(config.options);
+  // One option set per hidden input: the listeners bound on the first open keep using it, so
+  // each open's options (and late additions) reach them.
+  const state = pickers.get(hiddenInput) ?? {
+    options: new Set<string>(),
+    rebuild: () => undefined,
+  };
+  pickers.set(hiddenInput, state);
+  const allOptions = state.options;
+  allOptions.clear();
+  config.options.forEach((option) => allOptions.add(option));
 
   // Merge any pre-selected values (from populateEditModal) into the options set
   const initialValue = hiddenInput.value.trim();
@@ -105,6 +122,8 @@ export function initializeModalMultiSelect(config: ModalMultiSelectInitConfig): 
       optionsContainer.appendChild(label);
     }
   };
+
+  state.rebuild = rebuildOptions;
 
   // Initialize: sync checkboxes with hidden input value
   rebuildOptions();
@@ -220,4 +239,25 @@ export function initializeModalMultiSelect(config: ModalMultiSelectInitConfig): 
       isOpen = false;
     }
   });
+}
+
+/**
+ * Add `options` to an initialized picker and re-list it (names that arrive after its sheet
+ * opened, e.g. every category the integration has). A picker never initialized is left alone.
+ */
+export function addModalMultiSelectOptions(
+  root: ShadowRoot | Document,
+  id: string,
+  options: readonly string[],
+): void {
+  const hiddenInput = root.getElementById(id);
+  const state = hiddenInput instanceof HTMLInputElement ? pickers.get(hiddenInput) : undefined;
+  if (!state) {
+    return;
+  }
+  const before = state.options.size;
+  options.forEach((option) => state.options.add(option));
+  if (state.options.size > before) {
+    state.rebuild();
+  }
 }

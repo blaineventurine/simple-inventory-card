@@ -41,13 +41,14 @@ const sheetRoots = new WeakMap<HTMLElement, ShadowRoot>();
 const sheetHolds = new WeakMap<ShadowRoot, AcquireHold>();
 
 /**
- * The hold each sheet takes while open, by sheet id. `page`: staged edits and the import
- * outcome (its own entity update would wipe it at once); `background`: the add and history
- * sheets. Other sheets hold nothing.
+ * The hold each sheet takes while open, by sheet id. `page`: staged edits, the import
+ * outcome (its own entity update would wipe it at once) and the locations & categories sheet;
+ * `background`: the add and history sheets. Other sheets hold nothing.
  */
 const SHEET_HOLD_KINDS: Readonly<Record<string, HoldKind>> = {
   [ELEMENTS.EDIT_MODAL]: 'page',
   [ELEMENTS.IMPORT_RESULT_MODAL]: 'page',
+  [ELEMENTS.MANAGE_NAMES_MODAL]: 'page',
   [ELEMENTS.ADD_MODAL]: 'background',
   [ELEMENTS.HISTORY_MODAL]: 'background',
 };

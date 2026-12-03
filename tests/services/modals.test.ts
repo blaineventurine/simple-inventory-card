@@ -23,7 +23,9 @@ vi.mock('../../src/utils/utilities');
 vi.mock('../../src/utils/formUtils');
 vi.mock('../../src/services/modalMultiSelect', () => ({
   initializeModalMultiSelect: vi.fn(),
+  addModalMultiSelectOptions: vi.fn(),
 }));
+import { addModalMultiSelectOptions } from '../../src/services/modalMultiSelect';
 
 describe('Modals (Integration)', () => {
   let mockConfig: InventoryConfig;
@@ -187,6 +189,15 @@ describe('Modals (Integration)', () => {
     it('should delegate cleanup to UIManager', () => {
       modals.destroy();
       expect(vi.mocked(mockUIManager.destroy)).toHaveBeenCalled();
+    });
+
+    it('adds categories that arrive after the sheet opened to its category picker', async () => {
+      modals.openAddModal(mockTranslations, [], ['Dairy'], undefined, Promise.resolve(['Bakery']));
+      await vi.runAllTimersAsync();
+
+      expect(addModalMultiSelectOptions).toHaveBeenCalledWith(mockShadowRoot, 'add-category', [
+        'Bakery',
+      ]);
     });
   });
 

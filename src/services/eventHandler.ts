@@ -11,6 +11,7 @@ import { ScanHandler } from './scanHandler';
 import { BarcodeProductHandler } from './barcodeProductHandler';
 import { HistoryHandler } from './historyHandler';
 import { ImportExportHandler } from './importExportHandler';
+import { ManageNamesHandler } from './manageNamesHandler';
 import { State } from './state';
 import type { AcquireHold } from './inventoryStore';
 import { ImageLoader } from './imageLoader';
@@ -23,6 +24,7 @@ import { itemOptions } from '../utils/itemOptions';
 import { GetCardContext } from '@/types/cardContext';
 import { ActionGroup, ActionHandler, ActionRegistry } from './actionRegistry';
 import { layoutToggleView, saveLayout } from './layout';
+import { sharedCategoryNames } from './sharedCategories';
 
 type HeaderAction = (typeof ACTIONS)[
   | 'OPEN_ADD_MODAL'
@@ -103,6 +105,8 @@ export class EventHandler {
   /** The history sheet's and the item page's History/Consumption view. */
   readonly historyHandler: HistoryHandler;
   private importExportHandler: ImportExportHandler;
+  /** The locations & categories sheet (`manage_locations`). */
+  private readonly manageNames: ManageNamesHandler;
   private readonly itemRows: ItemRowActions;
   /** The item actions the rows run; also the card's public `openItem`. */
   readonly itemActions: ItemActions;
@@ -139,6 +143,17 @@ export class EventHandler {
       renderCallback,
     );
 
+    this.manageNames = new ManageNamesHandler({
+      renderRoot,
+      getContext,
+      services,
+      filters: deps.filters,
+      renderCallback,
+      closeOverflowMenu: () => {
+        this.closeOverflowMenu();
+      },
+    });
+
     this.itemActions = new ItemActions({
       getContext,
       services,
@@ -161,6 +176,7 @@ export class EventHandler {
       ...this.scanActions(),
       ...this.sheetActions(),
       ...this.batchEditorActions(),
+      ...this.manageNames.handlers(),
     };
     this.actions = registry;
   }
@@ -189,10 +205,15 @@ export class EventHandler {
     // Delegated: full renders replace the search box, the shadow root stays.
     this.boundInputHandler = (event: Event) => {
       const target = event.target;
-      if (target instanceof HTMLInputElement && target.id === ELEMENTS.SEARCH_INPUT) {
+      if (!(target instanceof HTMLInputElement)) {
+        return;
+      }
+      if (target.id === ELEMENTS.SEARCH_INPUT) {
         this.filters.scheduleSearch(this.getContext().config.entity, target.value, () => {
           this.handleSearchChange();
         });
+      } else if (target.id === ELEMENTS.MANAGE_NAMES_INPUT) {
+        this.manageNames.inputChanged();
       }
     };
 
@@ -333,6 +354,14 @@ export class EventHandler {
     const target = keyboardEvent.target;
 
     if (keyboardEvent.key !== 'Enter' && keyboardEvent.key !== ' ') {
+      return;
+    }
+    // Enter in the locations & categories rename field saves it (Space just types).
+    if (target instanceof HTMLInputElement && target.id === ELEMENTS.MANAGE_NAMES_INPUT) {
+      if (keyboardEvent.key === 'Enter') {
+        keyboardEvent.preventDefault();
+        await this.manageNames.submitInput();
+      }
       return;
     }
     // Real buttons fire a click on Enter/Space themselves; only role="button" needs this.
@@ -747,12 +776,22 @@ export class EventHandler {
       ?.setAttribute('aria-expanded', String(open));
   }
 
-  /** Opens the add sheet with the inventory's locations and categories and barcode lookups. */
+  /**
+   * Opens the add sheet with the inventory's locations and categories (plus every category the
+   * integration has, once it arrives) and barcode lookups.
+   */
   private openAddModal(): void {
-    const { locations, categories } = itemOptions(this.getContext().items);
-    this.modals.openAddModal(this.getContext().translations, locations, categories, (barcode) => {
-      this.barcodeProductHandler.handleBarcodeProductLookup(barcode);
-    });
+    const context = this.getContext();
+    const { locations, categories } = itemOptions(context.items);
+    this.modals.openAddModal(
+      context.translations,
+      locations,
+      categories,
+      (barcode) => {
+        this.barcodeProductHandler.handleBarcodeProductLookup(barcode);
+      },
+      sharedCategoryNames(context, this.services),
+    );
   }
 
   private handleScanAddItem(): void {

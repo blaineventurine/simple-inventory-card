@@ -774,6 +774,7 @@ describe('SimpleInventoryCard', () => {
         },
         (card as any)._todoLists,
         expect.any(Function), // validateInventoryItems callback
+        card['_store'].loaded, // stale name filters are pruned only once items have loaded
       );
     });
 

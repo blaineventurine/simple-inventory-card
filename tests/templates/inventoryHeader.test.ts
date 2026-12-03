@@ -4,6 +4,7 @@ import { InventoryItem } from '../../src/types/inventory';
 import { TranslationData } from '@/types/translatableComponent';
 import { Utilities } from '../../src/utils/utilities';
 import { DateUtils } from '../../src/utils/dateUtils';
+import { ACTIONS } from '../../src/utils/constants';
 
 vi.mock('../../src/services/translationManager', () => ({
   TranslationManager: {
@@ -723,5 +724,16 @@ describe('createInventoryHeader', () => {
     const beforeHeaderEnd = result.substring(0, headerEndIndex);
     expect(beforeHeaderEnd).not.toContain('expiry-indicators');
     expect(beforeHeaderEnd).not.toContain('Stryker was here!');
+  });
+
+  it('offers Locations & categories in the ⋮ menu only when the integration manages them', () => {
+    const without = createInventoryHeader('Kitchen', mockItems, mockTranslations);
+    const withIt = createInventoryHeader('Kitchen', mockItems, mockTranslations, undefined, true);
+
+    expect(without).not.toContain(`data-action="${ACTIONS.OPEN_MANAGE_NAMES}"`);
+    expect(withIt).toContain(`data-action="${ACTIONS.OPEN_MANAGE_NAMES}"`);
+    expect(withIt.indexOf(ACTIONS.OPEN_MANAGE_NAMES)).toBeLessThan(
+      withIt.indexOf(ACTIONS.EXPORT_INVENTORY),
+    );
   });
 });

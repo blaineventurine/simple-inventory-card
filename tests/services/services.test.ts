@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Services } from '../../src/services/services';
 import { HomeAssistant } from '../../src/types/homeAssistant';
 import { ItemData } from '../../src/types/inventoryItem';
-import { DOMAIN, SERVICES, PARAMS, DEFAULTS } from '../../src/utils/constants';
+import { DOMAIN, SERVICES, PARAMS, DEFAULTS, WS_COMMANDS } from '../../src/utils/constants';
 
 describe('Services', () => {
   let services: Services;
@@ -1048,6 +1048,63 @@ describe('Services', () => {
           [PARAMS.MEDIA_CONTENT_ID]: 'media-source://media_source/local/milk.jpg',
         },
       );
+    });
+  });
+
+  describe('locations and categories', () => {
+    it('lists an inventory’s locations and every category with their item counts', async () => {
+      vi.mocked(mockHass.callWS)
+        .mockResolvedValueOnce({ locations: [{ name: 'Fridge', item_count: 2 }] })
+        .mockResolvedValueOnce({ categories: [{ name: 'Dairy', item_count: 1 }] });
+
+      expect(await services.listLocations('inv')).toEqual([{ name: 'Fridge', item_count: 2 }]);
+      expect(await services.listCategories()).toEqual([{ name: 'Dairy', item_count: 1 }]);
+      expect(mockHass.callWS).toHaveBeenNthCalledWith(1, {
+        type: WS_COMMANDS.LIST_LOCATIONS,
+        inventory_id: 'inv',
+      });
+      expect(mockHass.callWS).toHaveBeenNthCalledWith(2, { type: WS_COMMANDS.LIST_CATEGORIES });
+    });
+
+    it('renames and deletes locations of one inventory', async () => {
+      expect(await services.renameLocation('inv', 'Pnatry', 'Pantry')).toEqual({ success: true });
+      expect(await services.deleteLocation('inv', 'Shed')).toEqual({ success: true });
+
+      expect(mockHass.callService).toHaveBeenNthCalledWith(1, DOMAIN, SERVICES.RENAME_LOCATION, {
+        [PARAMS.INVENTORY_ID]: 'inv',
+        [PARAMS.OLD_NAME]: 'Pnatry',
+        [PARAMS.NAME]: 'Pantry',
+      });
+      expect(mockHass.callService).toHaveBeenNthCalledWith(2, DOMAIN, SERVICES.DELETE_LOCATION, {
+        [PARAMS.INVENTORY_ID]: 'inv',
+        [PARAMS.NAME]: 'Shed',
+      });
+    });
+
+    it('renames and deletes categories without an inventory (they are shared)', async () => {
+      expect(await services.renameCategory('Diary', 'Dairy')).toEqual({ success: true });
+      expect(await services.deleteCategory('Misc')).toEqual({ success: true });
+
+      expect(mockHass.callService).toHaveBeenNthCalledWith(1, DOMAIN, SERVICES.RENAME_CATEGORY, {
+        [PARAMS.OLD_NAME]: 'Diary',
+        [PARAMS.NAME]: 'Dairy',
+      });
+      expect(mockHass.callService).toHaveBeenNthCalledWith(2, DOMAIN, SERVICES.DELETE_CATEGORY, {
+        [PARAMS.NAME]: 'Misc',
+      });
+    });
+
+    it('returns the backend translation_key of a failed rename', async () => {
+      mockHass.callService = vi.fn().mockRejectedValue({
+        message: 'No location named "Cellar" found in inventory "Kitchen"',
+        translation_key: 'location_not_found',
+      });
+
+      expect(await services.renameLocation('inv', 'Cellar', 'Basement')).toEqual({
+        success: false,
+        error: 'No location named "Cellar" found in inventory "Kitchen"',
+        errorCode: 'location_not_found',
+      });
     });
   });
 });

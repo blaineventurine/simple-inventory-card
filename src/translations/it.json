@@ -23,7 +23,8 @@
     "toggle_details": "Dettagli di {name}",
     "image_alt": "Foto di {name}",
     "no_results": "Nessun oggetto corrisponde ai tuoi filtri",
-    "low_stock": "Scorte basse"
+    "low_stock": "Scorte basse",
+    "also_stored": "anche in: {locations}"
   },
   "header": {
     "items_expired": "{count} oggett{count, plural, one {o} other {i}} scadut{count, plural, one {o} other {i}}",
@@ -31,7 +32,8 @@
     "scan_barcode": "Scansiona codice",
     "more_options": "Altre opzioni",
     "export": "Esporta",
-    "import": "Importa"
+    "import": "Importa",
+    "manage_names": "Posizioni e categorie"
   },
   "scanner": {
     "increment": "Incrementa",
@@ -192,6 +194,29 @@
     "show_tiles": "Mostra come riquadri",
     "show_list": "Mostra come elenco",
     "tiles_label": "Vista a riquadri"
+  },
+  "manage": {
+    "title": "Posizioni e categorie",
+    "tab_locations": "Posizioni",
+    "tab_categories": "Categorie",
+    "categories_shared": "Le categorie sono condivise tra tutti gli inventari: una modifica qui vale per tutti.",
+    "loading": "Caricamento…",
+    "load_failed": "Impossibile caricare l’elenco: {error}",
+    "empty_locations": "Ancora nessuna posizione. Ne viene creata una quando un oggetto la indica.",
+    "empty_categories": "Ancora nessuna categoria. Ne viene creata una quando un oggetto la indica.",
+    "item_count": "{count} oggett{count, plural, one {o} other {i}}",
+    "unused": "Inutilizzata",
+    "rename": "Rinomina",
+    "rename_label": "Rinomina {name}",
+    "delete_label": "Elimina {name}",
+    "new_name": "Nuovo nome per {name}",
+    "merge": "Unisci",
+    "note_merge_location": "\"{target}\" esiste già, quindi \"{name}\" verrà unita a essa: i suoi oggetti e le scorte si spostano lì, e le scorte con la stessa data di scadenza e lo stesso prezzo vengono combinate.",
+    "note_merge_category": "\"{target}\" esiste già, quindi \"{name}\" verrà unita a essa in tutti gli inventari.",
+    "note_blank": "Inserisci un nome.",
+    "note_comma": "Un nome non può contenere virgole.",
+    "confirm_delete_location": "Eliminare \"{name}\"? La usa{count, plural, one {} other {no}} {count} oggett{count, plural, one {o} other {i}}. Le scorte conservate lì restano, senza posizione.",
+    "confirm_delete_category": "Rimuovere \"{name}\" da {count} oggett{count, plural, one {o} other {i}} in tutti gli inventari?"
   },
   "actions": {
     "confirm_remove": "Rimuovere {name} dall’inventario?",

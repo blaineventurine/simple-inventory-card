@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RenderingCoordinator } from '../../src/services/renderingCoordinator';
 import { LifecycleManager } from '../../src/services/lifecycleManager';
+import { Filters } from '../../src/services/filters';
 import { Utilities } from '../../src/utils/utilities';
 import { DEFAULTS } from '../../src/utils/constants';
 import { HomeAssistant } from '../../src/types/homeAssistant';
@@ -163,6 +164,7 @@ describe('RenderingCoordinator', () => {
           formatValue: expect.any(Function),
         },
         false,
+        false,
       );
     });
 
@@ -198,6 +200,7 @@ describe('RenderingCoordinator', () => {
           tileImages: false,
           formatValue: expect.any(Function),
         },
+        false,
         false,
       );
       expect(mockRenderRoot.querySelectorAll).toHaveBeenCalledWith('img[data-image-path]');
@@ -262,6 +265,7 @@ describe('RenderingCoordinator', () => {
           formatValue: expect.any(Function),
         },
         false,
+        false,
       );
     });
 
@@ -290,7 +294,18 @@ describe('RenderingCoordinator', () => {
           formatValue: expect.any(Function),
         },
         true,
+        false,
       );
+    });
+
+    it('passes the location management flag to the renderer', () => {
+      renderingCoordinator.render(
+        context({}, { manageLocations: true }),
+        mockTodoLists,
+        mockValidateItemsCallback,
+      );
+
+      expect(vi.mocked(mockServices.renderer.renderCard).mock.lastCall?.[11]).toBe(true);
     });
 
     beforeEach(() => {
@@ -367,6 +382,7 @@ describe('RenderingCoordinator', () => {
           formatValue: expect.any(Function),
         },
         false,
+        false,
       );
       expect(mockServices.eventHandler.setupEventListeners).toHaveBeenCalled();
       // The replaced card's open forms and scan panel release their holds.
@@ -396,6 +412,7 @@ describe('RenderingCoordinator', () => {
           layout: 'list',
           formatValue: expect.any(Function),
         },
+        false,
         false,
       );
     });
@@ -694,6 +711,51 @@ describe('RenderingCoordinator', () => {
           mockValidateItemsCallback,
         );
       }).not.toThrow();
+    });
+  });
+
+  describe('saved filters on names no item carries', () => {
+    const dairy = {
+      ...mockInventoryItems[0],
+      name: 'Milk',
+      category: 'Dairy',
+      categories: ['Dairy'],
+    };
+    let filters: Filters;
+
+    beforeEach(() => {
+      localStorage.clear();
+      filters = new Filters(mockRenderRoot);
+      mockServices.filters = filters;
+      vi.spyOn(filters, 'updateFilterIndicators').mockImplementation(() => undefined);
+      filters.saveFilters(mockConfig.entity, {
+        ...filters.getCurrentFilters(mockConfig.entity),
+        category: ['Diary'],
+        location: ['Pantry'],
+      });
+    });
+
+    it('drops them, saves the rest and lists the items unfiltered', () => {
+      const pantryDairy = { ...dairy, location: 'Pantry', locations: ['Pantry'] };
+
+      renderingCoordinator.render(
+        context({ items: [pantryDairy] }),
+        mockTodoLists,
+        mockValidateItemsCallback,
+        true,
+      );
+
+      const saved = filters.getCurrentFilters(mockConfig.entity);
+      expect(saved.category).toEqual([]);
+      expect(saved.location).toEqual(['Pantry']);
+      const [, , listed] = vi.mocked(mockServices.renderer.renderCard).mock.calls[0];
+      expect(listed).toEqual([pantryDairy]);
+    });
+
+    it('keeps them while the items have never loaded', () => {
+      renderingCoordinator.render(context({ items: [] }), mockTodoLists, mockValidateItemsCallback);
+
+      expect(filters.getCurrentFilters(mockConfig.entity).category).toEqual(['Diary']);
     });
   });
 });

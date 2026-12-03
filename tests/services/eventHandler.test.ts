@@ -24,6 +24,7 @@ import { TranslationData } from '@/types/translatableComponent';
 import { State } from '../../src/services/state';
 import { ImageLoader } from '../../src/services/imageLoader';
 import { createSortOptions } from '../../src/templates/sortOptions';
+import { ManageNamesHandler } from '../../src/services/manageNamesHandler';
 
 vi.mock('../../src/services/services');
 vi.mock('../../src/services/modals');
@@ -241,6 +242,36 @@ describe('EventHandler', () => {
   });
 
   describe('setupEventListeners', () => {
+    it('routes typing and Enter in the rename input to the locations & categories sheet', async () => {
+      const inputChanged = vi.spyOn(ManageNamesHandler.prototype, 'inputChanged');
+      const submitInput = vi
+        .spyOn(ManageNamesHandler.prototype, 'submitInput')
+        .mockResolvedValue(undefined);
+      eventHandler = createHandler();
+      eventHandler.setupEventListeners();
+      const calls = vi.mocked(mockRenderRoot.addEventListener).mock.calls;
+      const onInput = calls.find((call) => call[0] === 'input')?.[1];
+      const onKeydown = calls.find((call) => call[0] === 'keydown')?.[1];
+      if (typeof onInput !== 'function' || typeof onKeydown !== 'function') {
+        throw new Error('listeners missing');
+      }
+      const rename = document.createElement('input');
+      rename.id = ELEMENTS.MANAGE_NAMES_INPUT;
+
+      onInput({ target: rename } as unknown as Event);
+      expect(inputChanged).toHaveBeenCalledTimes(1);
+      expect(mockFilters.scheduleSearch).not.toHaveBeenCalled();
+
+      const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+      Object.defineProperty(enter, 'target', { value: rename });
+      onKeydown(enter);
+      await Promise.resolve();
+      expect(submitInput).toHaveBeenCalledTimes(1);
+      expect(enter.defaultPrevented).toBe(true);
+      inputChanged.mockRestore();
+      submitInput.mockRestore();
+    });
+
     it('should setup event listeners when not already setup', () => {
       eventHandler.setupEventListeners();
 
@@ -444,6 +475,7 @@ describe('EventHandler', () => {
           'Garage Freezer',
           'Pantry',
         ]);
+        expect(vi.mocked(mockModals.openAddModal).mock.calls[0][4]).toBeInstanceOf(Promise);
       });
 
       it('should handle add item button', async () => {

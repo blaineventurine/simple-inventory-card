@@ -23,7 +23,8 @@
     "toggle_details": "Detalles de {name}",
     "image_alt": "Foto de {name}",
     "no_results": "Ningún artículo coincide con tus filtros",
-    "low_stock": "Poco stock"
+    "low_stock": "Poco stock",
+    "also_stored": "también en: {locations}"
   },
   "header": {
     "items_expired": "{count} artículo{count, plural, one {} other {s}} expirado{count, plural, one {} other {s}}",
@@ -31,7 +32,8 @@
     "scan_barcode": "Escanear código",
     "more_options": "Más opciones",
     "export": "Exportar",
-    "import": "Importar"
+    "import": "Importar",
+    "manage_names": "Ubicaciones y categorías"
   },
   "scanner": {
     "increment": "Incrementar",
@@ -192,6 +194,29 @@
     "show_tiles": "Ver como mosaicos",
     "show_list": "Ver como lista",
     "tiles_label": "Vista en mosaicos"
+  },
+  "manage": {
+    "title": "Ubicaciones y categorías",
+    "tab_locations": "Ubicaciones",
+    "tab_categories": "Categorías",
+    "categories_shared": "Las categorías se comparten entre todos los inventarios: un cambio aquí se aplica a todos.",
+    "loading": "Cargando…",
+    "load_failed": "No se pudo cargar la lista: {error}",
+    "empty_locations": "Aún no hay ubicaciones. Se crea una cuando un artículo la nombra.",
+    "empty_categories": "Aún no hay categorías. Se crea una cuando un artículo la nombra.",
+    "item_count": "{count} artículo{count, plural, one {} other {s}}",
+    "unused": "Sin uso",
+    "rename": "Renombrar",
+    "rename_label": "Renombrar {name}",
+    "delete_label": "Eliminar {name}",
+    "new_name": "Nuevo nombre para {name}",
+    "merge": "Fusionar",
+    "note_merge_location": "\"{target}\" ya existe, así que \"{name}\" se fusionará con ella: sus artículos y existencias pasan allí, y las existencias con la misma fecha de caducidad y precio se combinan.",
+    "note_merge_category": "\"{target}\" ya existe, así que \"{name}\" se fusionará con ella en todos los inventarios.",
+    "note_blank": "Escriba un nombre.",
+    "note_comma": "Un nombre no puede contener comas.",
+    "confirm_delete_location": "¿Eliminar \"{name}\"? La usa{count, plural, one {} other {n}} {count} artículo{count, plural, one {} other {s}}. Las existencias guardadas allí se conservan, sin ubicación.",
+    "confirm_delete_category": "¿Quitar \"{name}\" de {count} artículo{count, plural, one {} other {s}} en todos los inventarios?"
   },
   "actions": {
     "confirm_remove": "¿Eliminar {name} del inventario?",

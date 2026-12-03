@@ -112,6 +112,7 @@ describe('Renderer', () => {
         undefined,
         rowOptions,
         false,
+        false,
       );
     });
 
@@ -140,6 +141,34 @@ describe('Renderer', () => {
       );
 
       expect(vi.mocked(generateCardHTML).mock.lastCall?.[12]).toBe(true);
+    });
+
+    it('forwards the location management flag to the card template', () => {
+      const state: HassEntity = {
+        entity_id: 'test.entity',
+        state: 'unknown',
+        attributes: {},
+        context: { id: 'test-context' },
+        last_changed: '2023-01-01T00:00:00Z',
+        last_updated: '2023-01-01T00:00:00Z',
+      };
+
+      renderer.renderCard(
+        state,
+        'test.entity',
+        mockItems,
+        mockItems,
+        mockFilters,
+        'name',
+        mockTodoLists,
+        mockTranslations,
+        undefined,
+        undefined,
+        false,
+        true,
+      );
+
+      expect(vi.mocked(generateCardHTML).mock.lastCall?.[13]).toBe(true);
     });
 
     it('offers locations that only hold stock as location options', () => {
@@ -270,6 +299,7 @@ describe('Renderer', () => {
         undefined,
         undefined,
         false,
+        false,
       );
       expect(mockShadowRoot.innerHTML).toBe('<div>Generated Card HTML</div>');
     });
@@ -310,6 +340,7 @@ describe('Renderer', () => {
         undefined,
         undefined,
         false,
+        false,
       );
     });
 
@@ -349,6 +380,7 @@ describe('Renderer', () => {
         undefined,
         undefined,
         false,
+        false,
       );
     });
 
@@ -379,6 +411,7 @@ describe('Renderer', () => {
         mockTranslations,
         undefined,
         undefined,
+        false,
         false,
       );
     });
@@ -471,6 +504,7 @@ describe('Renderer', () => {
         undefined,
         undefined,
         false,
+        false,
       );
     });
 
@@ -557,6 +591,7 @@ describe('Renderer', () => {
         undefined,
         undefined,
         false,
+        false,
       );
     });
 
@@ -596,6 +631,7 @@ describe('Renderer', () => {
         mockTranslations,
         undefined,
         undefined,
+        false,
         false,
       );
     });
@@ -643,6 +679,7 @@ describe('Renderer', () => {
         mockTranslations,
         undefined,
         undefined,
+        false,
         false,
       );
     });
@@ -743,6 +780,7 @@ describe('Renderer', () => {
         undefined,
         undefined,
         false,
+        false,
       );
     });
 
@@ -794,6 +832,7 @@ describe('Renderer', () => {
         expect.any(Object),
         undefined,
         undefined,
+        false,
         false,
       );
     });
@@ -863,6 +902,7 @@ describe('Renderer', () => {
         expect.any(Object), // translations
         undefined,
         undefined,
+        false,
         false,
       );
     });

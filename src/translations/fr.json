@@ -23,7 +23,8 @@
     "toggle_details": "Détails de {name}",
     "image_alt": "Photo de {name}",
     "no_results": "Aucun article ne correspond à vos filtres",
-    "low_stock": "Stock bas"
+    "low_stock": "Stock bas",
+    "also_stored": "aussi rangé : {locations}"
   },
   "header": {
     "items_expired": "{count} article{count, plural, one {} other {s}} expiré(s)",
@@ -31,7 +32,8 @@
     "scan_barcode": "Scanner code-barres",
     "more_options": "Plus d'options",
     "export": "Exporter",
-    "import": "Importer"
+    "import": "Importer",
+    "manage_names": "Emplacements et catégories"
   },
   "scanner": {
     "increment": "Incrémenter",
@@ -192,6 +194,29 @@
     "show_tiles": "Afficher en vignettes",
     "show_list": "Afficher en liste",
     "tiles_label": "Affichage en vignettes"
+  },
+  "manage": {
+    "title": "Emplacements et catégories",
+    "tab_locations": "Emplacements",
+    "tab_categories": "Catégories",
+    "categories_shared": "Les catégories sont partagées entre tous les inventaires : une modification ici s’applique à chacun.",
+    "loading": "Chargement…",
+    "load_failed": "Impossible de charger la liste : {error}",
+    "empty_locations": "Aucun emplacement pour l’instant. Il est créé quand un article le mentionne.",
+    "empty_categories": "Aucune catégorie pour l’instant. Elle est créée quand un article la mentionne.",
+    "item_count": "{count} article{count, plural, one {} other {s}}",
+    "unused": "Non utilisé(e)",
+    "rename": "Renommer",
+    "rename_label": "Renommer {name}",
+    "delete_label": "Supprimer {name}",
+    "new_name": "Nouveau nom pour {name}",
+    "merge": "Fusionner",
+    "note_merge_location": "\"{target}\" existe déjà : \"{name}\" y sera fusionné. Ses articles et son stock y sont déplacés, et le stock ayant la même date d’expiration et le même prix est regroupé.",
+    "note_merge_category": "\"{target}\" existe déjà : \"{name}\" y sera fusionnée dans tous les inventaires.",
+    "note_blank": "Saisissez un nom.",
+    "note_comma": "Un nom ne peut pas contenir de virgule.",
+    "confirm_delete_location": "Supprimer \"{name}\" ? {count} article{count, plural, one { l’utilise} other {s l’utilisent}}. Le stock qui s’y trouve est conservé, sans emplacement.",
+    "confirm_delete_category": "Retirer \"{name}\" de {count} article{count, plural, one {} other {s}} dans tous les inventaires ?"
   },
   "actions": {
     "confirm_remove": "Retirer {name} de l'inventaire ?",
