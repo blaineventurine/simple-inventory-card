@@ -16,7 +16,7 @@ Or manually: copy `dist/simple-inventory-card.js` to your `www/` directory and a
 
 This card requires Simple Inventory integration **0.7.0 or newer**. On load, the card asks the integration which API version it speaks (`simple_inventory/get_info`); if the integration is older, a warning banner appears at the top of the card until you update it.
 
-Batches, moving stock between locations, item icons and item images all come with integration 0.7.0. The card turns each on from the features the integration reports through `get_info` (`batches`, `transfers`, `item_icons`, `item_images`).
+Batches, moving stock between locations, item icons and item images all come with integration 0.7.0; renaming, merging and deleting locations and categories (the **Locations & categories** sheet) comes with integration 0.8.0. The card turns each on from the features the integration reports through `get_info` (`batches`, `transfers`, `item_icons`, `item_images`, `manage_locations`, `manage_categories`).
 
 ## Sidebar panel
 
