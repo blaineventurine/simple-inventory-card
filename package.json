@@ -62,7 +62,7 @@
     "jsdom": "^31.0.0",
     "lint-staged": "^17.6.0",
     "prettier": "^3.5.3",
-    "terser": "^5.41.0",
+    "terser": "^5.51.4",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.4",
     "vite-plugin-static-copy": "^4.1.1",
