@@ -64,7 +64,7 @@
     "prettier": "^3.5.3",
     "terser": "^5.41.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "^8.3.4",
+    "vite": "^8.4.4",
     "vite-plugin-static-copy": "^4.1.1",
     "vitest": "^5.0.5"
   },
